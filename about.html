@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — Dead Zone Gallery</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    :root {
+      --color-base-100: oklch(24.353% 0 0);
+      --color-base-200: oklch(22.648% 0 0);
+      --color-base-300: oklch(20.944% 0 0);
+      --color-base-content: oklch(84.87% 0 0);
+      --color-primary: oklch(41.703% .099 251.473);
+      --color-primary-content: oklch(88.34% .019 251.473);
+      --color-secondary: oklch(64.092% .027 229.389);
+      --color-secondary-content: oklch(12.818% .005 229.389);
+      --color-accent: oklch(67.271% .167 35.791);
+      --color-accent-content: oklch(13.454% .033 35.791);
+      --color-neutral: oklch(27.441% .013 253.041);
+      --color-neutral-content: oklch(85.488% .002 253.041);
+      --color-info: oklch(62.616% .143 240.033);
+      --color-info-content: oklch(12.523% .028 240.033);
+      --color-success: oklch(70.226% .094 156.596);
+      --color-success-content: oklch(14.045% .018 156.596);
+      --color-warning: oklch(77.482% .115 81.519);
+      --color-warning-content: oklch(15.496% .023 81.519);
+      --color-error: oklch(51.61% .146 29.674);
+      --color-error-content: oklch(90.322% .029 29.674);
+      --radius-selector: .25rem;
+      --radius-field: .25rem;
+      --radius-box: .25rem;
+      --size-selector: .25rem;
+      --size-field: .25rem;
+      --border: 1px;
+      --depth: 0;
+      --noise: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-base-100">
+
+  <header class="navbar bg-neutral shadow-sm px-6">
+    <div class="container mx-auto flex items-center justify-between">
+      <a href="index.html" class="text-xl font-bold hover:opacity-80">Dead Zone Gallery</a>
+      <span class="text-sm opacity-70 btn btn-active">About</span>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 py-8 max-w-3xl">
+    <h1 class="text-3xl font-bold mb-6">Dead Zone Gallery</h1>
+
+    <div class="space-y-4 text-base leading-relaxed">
+      <p>
+        This site is by <a href="https://www.reddit.com/user/atadams/" target="_blank" rel="noopener noreferrer" class="link">Tony Adams</a>. It is a response to two articles by MediaTruth<sup>1</sup> claiming that Jonas’s 19 CR2 cloud images are forgeries.
+        In “<a href="https://medium.com/@Fastlane90/the-smoking-gun-how-cloud-images-used-for-spreading-disinformation-are-proven-fake-e43104f522b8" target="_blank" rel="noopener noreferrer" class="link">The Smoking Gun</a>” (Medium)
+        and “<a href="https://mediatruth.github.io/cr2-fraud/" target="_blank" rel="noopener noreferrer" class="link">Forensic Analysis: Multiple Scientific Proofs of Insertion Fraud</a>” (GitHub Pages),
+        the author argues that the histograms of these files contain a “dead zone” — a gap between the sensor's black level and the start of the image signal — and that this gap proves the images were synthetically generated and inserted into empty CR2 containers, because real sensor data should fill this region with thermal and shot noise.
+      </p>
+
+      <p>
+        This claim is wrong. The dead zone is normal behavior in bright, low-contrast scenes photographed at low ISO.
+        Sensor noise adds to the signal and widens the histogram peak at the signal level — it does not fill shadow regions hundreds of ADU below the signal.
+        On the Canon 5D Mark II at ISO 200, read noise is approximately 6.9 ADU RMS, meaning the gap in Jonas's brightest images is roughly 58 standard deviations wide — far beyond what any sensor noise could bridge.
+        A full technical breakdown is available in <a href="https://www.reddit.com/r/AirlinerAbduction2014/comments/1r5rfh2/why_the_dead_zone_argument_fails_a_technical/" target="_blank" rel="noopener noreferrer" class="link">this Reddit post</a>.
+      </p>
+
+      <p>
+        This gallery displays histograms from 362 CR2 files across three independent sources: Aerial Clouds Pack (315 images), Complete Clouds Pack (28 images), and Jonas (19 images). All of them show the same dead zone pattern, demonstrating that it is a normal characteristic of bright cloud photography — not a fingerprint of tampering. The gallery can be filtered by source and sorted by dead zone width.
+      </p>
+    </div>
+
+    <div class="divider"></div>
+
+    <h3 class="text-xl font-semibold mb-3">Sources</h3>
+    <ul class="list-disc list-inside space-y-1 mb-8">
+      <li><a href="https://blauwfilms.gumroad.com/l/cloudspack" target="_blank" rel="noopener noreferrer" class="link">Complete Clouds Pack</a></li>
+      <li><a href="https://locationtextures.com/photo-packs/aerial-clouds-photo-pack-vol-14/" target="_blank" rel="noopener noreferrer" class="link">Aerial Clouds - Photo Pack vol. 14</a></li>
+    </ul>
+
+    <h3 class="text-xl font-semibold mb-3"><sup>1</sup> A Selection of MediaTruth Alts</h3>
+    <ul class="list-disc list-inside space-y-1 mb-8">
+      <li><a href="https://www.reddit.com/user/NoFakery" target="_blank" rel="noopener noreferrer" class="link">NoFakery (Reddit)</a></li>
+      <li><a href="https://x.com/nofakery" target="_blank" rel="noopener noreferrer" class="link">NoFakery (X)</a></li>
+      <li><a href="https://x.com/WSAdvisor_" target="_blank" rel="noopener noreferrer" class="link">WSAdvisor_ (X)</a></li>
+      <li><a href="https://github.com/MediaTruth" target="_blank" rel="noopener noreferrer" class="link">MediaTruth (GitHub)</a></li>
+      <li><a href="https://github.com/Ray9T" target="_blank" rel="noopener noreferrer" class="link">Ray9T (GitHub)</a></li>
+      <li><a href="https://medium.com/@Fastlane90" target="_blank" rel="noopener noreferrer" class="link">Fastlane90 / CasualObserver (Medium)</a></li>
+      <li><a href="https://www.reddit.com/user/RayTracer11111/" target="_blank" rel="noopener noreferrer" class="link">RayTracer11111 (Reddit)</a></li>
+      <li><a href="https://www.reddit.com/user/Raytracer111/" target="_blank" rel="noopener noreferrer" class="link">Raytracer111 (Reddit)</a></li>
+      <li><a href="https://www.reddit.com/user/NotaNerd_NoReally/" target="_blank" rel="noopener noreferrer" class="link">NotaNerd_NoReally (Reddit)</a></li>
+      <li><a href="https://www.reddit.com/user/LeastOpportunity5121/" target="_blank" rel="noopener noreferrer" class="link">LeastOpportunity5121 (Reddit)</a></li>
+      <li><a href="https://www.reddit.com/user/No-Truck-1913/" target="_blank" rel="noopener noreferrer" class="link">No-Truck-1913 (Reddit)</a></li>
+      <li><a href="https://www.reddit.com/user/Sufficient-Hand-1837/" target="_blank" rel="noopener noreferrer" class="link">Sufficient-Hand-1837 (Reddit)</a></li>
+      <li><a href="https://www.reddit.com/user/YouLatter8652/" target="_blank" rel="noopener noreferrer" class="link">YouLatter8652 (Reddit)</a></li>
+    </ul>
+
+    <p class="text-base leading-relaxed">
+      <a href="https://kameratrollet.se/2024/02/29/sagan-om-rafilerna-fran-jonas-de-ro/" target="_blank" rel="noopener noreferrer" class="link">Kameratrollet.se</a>
+      has a nice summary of the NoFakery / WSAdvisor_ / MediaTruth / Ray9T / Fastlane90 / RayTracer11111 / Raytracer111 / NotaNerd_NoReally / LeastOpportunity5121 / No-Truck-1913 / Sufficient-Hand-1837 / YouLatter8652 story.
+    </p>
+  </main>
+
+  <footer class="footer sm:footer-horizontal bg-neutral text-neutral-content p-10">
+    <div class="w-full">
+      <p class="text-sm opacity-80 text-center w-full">
+        All images are the property of their respective copyright holders.
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>

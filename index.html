@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dead Zone Gallery</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+  <style>
+    :root {
+      --color-base-100: oklch(24.353% 0 0);
+      --color-base-200: oklch(22.648% 0 0);
+      --color-base-300: oklch(20.944% 0 0);
+      --color-base-content: oklch(84.87% 0 0);
+      --color-primary: oklch(41.703% .099 251.473);
+      --color-primary-content: oklch(88.34% .019 251.473);
+      --color-secondary: oklch(64.092% .027 229.389);
+      --color-secondary-content: oklch(12.818% .005 229.389);
+      --color-accent: oklch(67.271% .167 35.791);
+      --color-accent-content: oklch(13.454% .033 35.791);
+      --color-neutral: oklch(27.441% .013 253.041);
+      --color-neutral-content: oklch(85.488% .002 253.041);
+      --color-info: oklch(62.616% .143 240.033);
+      --color-info-content: oklch(12.523% .028 240.033);
+      --color-success: oklch(70.226% .094 156.596);
+      --color-success-content: oklch(14.045% .018 156.596);
+      --color-warning: oklch(77.482% .115 81.519);
+      --color-warning-content: oklch(15.496% .023 81.519);
+      --color-error: oklch(51.61% .146 29.674);
+      --color-error-content: oklch(90.322% .029 29.674);
+      --radius-selector: .25rem;
+      --radius-field: .25rem;
+      --radius-box: .25rem;
+      --size-selector: .25rem;
+      --size-field: .25rem;
+      --border: 1px;
+      --depth: 0;
+      --noise: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-base-100">
+
+  <header class="navbar bg-neutral shadow-sm px-6">
+    <div class="container mx-auto flex items-center justify-between">
+      <div class="flex items-center">
+        <h1 class="text-xl font-bold">Dead Zone Gallery</h1>
+        <span id="count-label" class="text-sm opacity-70 ml-4"></span>
+      </div>
+      <a href="about.html" class="btn btn-ghost">About</a>
+    </div>
+  </header>
+
+  <div class="container mx-auto px-4 py-4">
+    <div class="flex flex-wrap gap-2 items-center justify-between">
+      <div id="filter-buttons" class="flex flex-wrap gap-2">
+        <button class="btn btn-sm btn-active" data-filter="all">All</button>
+      </div>
+      <select class="select select-sm select-bordered" id="sort-select">
+        <option value="dz-asc">Dead Zone: Low to High</option>
+        <option value="dz-desc" selected>Dead Zone: High to Low</option>
+        <option value="source">Source</option>
+        <option value="cr2">CR2 File</option>
+      </select>
+    </div>
+  </div>
+
+  <main class="container mx-auto px-4 pb-8">
+    <div id="gallery-grid"
+         class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+    </div>
+  </main>
+
+  <footer class="footer sm:footer-horizontal bg-neutral text-neutral-content p-10">
+    <div class="w-full">
+      <p class="text-sm opacity-80 text-center w-full">
+        All images are the property of their respective copyright holders.
+      </p>
+    </div>
+  </footer>
+
+  <dialog id="image-modal" class="modal">
+    <div class="flex items-center gap-2 max-h-[90vh] w-full max-w-5xl mx-auto justify-center px-2 z-10">
+      <button id="modal-prev" class="btn btn-circle btn-ghost btn-lg shrink-0 text-2xl text-white">&larr;</button>
+      <div class="modal-box max-w-4xl w-full max-h-[90vh] flex flex-col p-4 m-0 overflow-hidden">
+        <form method="dialog">
+          <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2 z-10">&#x2715;</button>
+        </form>
+        <img id="modal-img" src="" alt="" class="rounded-lg object-contain min-h-0 flex-1 max-h-[calc(90vh-11rem)]" />
+        <div class="mt-2 flex items-center justify-between shrink-0">
+          <span id="modal-source" class="badge"></span>
+          <span id="modal-counter" class="text-xs opacity-50"></span>
+          <span id="modal-dz" class="font-mono text-lg font-bold"></span>
+        </div>
+        <p id="modal-cr2" class="text-sm opacity-70 mt-1 shrink-0"></p>
+      </div>
+      <button id="modal-next" class="btn btn-circle btn-ghost btn-lg shrink-0 text-2xl text-white">&rarr;</button>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+      <button>close</button>
+    </form>
+  </dialog>
+
+  <script>
+  (async function() {
+    const response = await fetch('data.json');
+    const data = await response.json();
+
+    let currentFilter = 'all';
+    let currentSort = 'dz-desc';
+    let currentItems = [];
+    let currentModalIndex = -1;
+
+    const grid = document.getElementById('gallery-grid');
+    const modal = document.getElementById('image-modal');
+    const modalImg = document.getElementById('modal-img');
+    const modalSource = document.getElementById('modal-source');
+    const modalDz = document.getElementById('modal-dz');
+    const modalCr2 = document.getElementById('modal-cr2');
+    const modalPrev = document.getElementById('modal-prev');
+    const modalNext = document.getElementById('modal-next');
+    const modalCounter = document.getElementById('modal-counter');
+    const sortSelect = document.getElementById('sort-select');
+    const countLabel = document.getElementById('count-label');
+    const filterButtons = document.getElementById('filter-buttons');
+
+    const SOURCE_BADGE = {
+      'Aerial Clouds Pack': 'badge-primary',
+      'Complete Clouds Pack': 'badge-secondary',
+      'Jonas': 'badge-accent'
+    };
+
+    // Build filter buttons dynamically from data
+    const sourceCounts = {};
+    data.forEach(d => {
+      sourceCounts[d.source] = (sourceCounts[d.source] || 0) + 1;
+    });
+    Object.keys(sourceCounts).sort().forEach(source => {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-sm';
+      btn.dataset.filter = source;
+      btn.textContent = source + ' (' + sourceCounts[source] + ')';
+      filterButtons.appendChild(btn);
+    });
+    // Update the "All" button text
+    filterButtons.querySelector('[data-filter="all"]').textContent = 'All (' + data.length + ')';
+
+    function showModalItem(index) {
+      if (index < 0 || index >= currentItems.length) return;
+      currentModalIndex = index;
+      const item = currentItems[index];
+      modalImg.src = 'images/histograms/' + item.filename;
+      modalImg.alt = 'Histogram for ' + item.cr2_file;
+      modalSource.textContent = item.source;
+      modalSource.className = 'badge ' + SOURCE_BADGE[item.source];
+      modalDz.textContent = 'Dead Zone: ' + item.dead_zone;
+      modalCr2.textContent = item.cr2_file;
+      modalCounter.textContent = (index + 1) + ' / ' + currentItems.length;
+      modalPrev.disabled = index === 0;
+      modalNext.disabled = index === currentItems.length - 1;
+    }
+
+    function render() {
+      let items = currentFilter === 'all'
+        ? data
+        : data.filter(d => d.source === currentFilter);
+
+      items = [...items].sort((a, b) => {
+        switch (currentSort) {
+          case 'dz-asc':  return parseInt(a.dead_zone) - parseInt(b.dead_zone);
+          case 'dz-desc': return parseInt(b.dead_zone) - parseInt(a.dead_zone);
+          case 'source':  return a.source.localeCompare(b.source) || parseInt(a.dead_zone) - parseInt(b.dead_zone);
+          case 'cr2':     return a.cr2_file.localeCompare(b.cr2_file);
+          default:        return 0;
+        }
+      });
+
+      currentItems = items;
+      countLabel.textContent = items.length + ' images';
+
+      grid.innerHTML = items.map(item => `
+        <div class="card bg-base-100 shadow-sm cursor-pointer hover:shadow-lg transition-shadow"
+             data-filename="${item.filename}"
+             data-source="${item.source}"
+             data-dz="${item.dead_zone}"
+             data-cr2="${item.cr2_file}">
+          <figure class="aspect-[5/6] overflow-hidden">
+            <img
+              src="images/histograms/${item.filename}"
+              alt="Histogram for ${item.cr2_file}"
+              loading="lazy"
+              class="w-full h-full object-cover"
+            />
+          </figure>
+          <div class="card-body p-3 justify-end">
+            <div class="flex items-center justify-between gap-1">
+              <span class="badge badge-sm ${SOURCE_BADGE[item.source]}">${item.source}</span>
+              <span class="font-mono text-sm font-bold whitespace-nowrap">DZ: ${item.dead_zone}</span>
+            </div>
+            <p class="text-xs opacity-70 truncate">${item.cr2_file}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    filterButtons.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-filter]');
+      if (!btn) return;
+      currentFilter = btn.dataset.filter;
+      filterButtons.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('btn-active'));
+      btn.classList.add('btn-active');
+      render();
+    });
+
+    sortSelect.addEventListener('change', () => {
+      currentSort = sortSelect.value;
+      render();
+    });
+
+    grid.addEventListener('click', (e) => {
+      const card = e.target.closest('.card');
+      if (!card) return;
+      const filename = card.dataset.filename;
+      const index = currentItems.findIndex(item => item.filename === filename);
+      if (index === -1) return;
+      showModalItem(index);
+      modal.showModal();
+    });
+
+    modalPrev.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (currentModalIndex > 0) showModalItem(currentModalIndex - 1);
+    });
+
+    modalNext.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (currentModalIndex < currentItems.length - 1) showModalItem(currentModalIndex + 1);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!modal.open) return;
+      if (e.key === 'ArrowLeft' && currentModalIndex > 0) {
+        e.preventDefault();
+        showModalItem(currentModalIndex - 1);
+      } else if (e.key === 'ArrowRight' && currentModalIndex < currentItems.length - 1) {
+        e.preventDefault();
+        showModalItem(currentModalIndex + 1);
+      }
+    });
+
+    render();
+  })();
+  </script>
+
+</body>
+</html>
